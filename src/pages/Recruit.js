@@ -264,8 +264,8 @@ function Recruit({ setIsAuthenticated }) {
           >
             <option value="" disabled hidden>Select status</option>
             <option value="ONHOLD">ONHOLD</option>
-            <option value="selected">Selected</option>
-            <option value="rejected">Rejected</option>
+            <option value="selected">SELECTED</option>
+            <option value="rejected">REJECTED</option>
           </select>
         ) : (
           <input
