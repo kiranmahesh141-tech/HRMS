@@ -1,27 +1,23 @@
-import "../styles/Dashboard.css";
+import "../styles/Recruit.css";
 import { useState, useEffect, useCallback } from "react";
 import debounce from "lodash/debounce";
 
-function Recruit({ setIsAuthenticated }) {
+function Recruit() {
   const [candidates, setCandidates] = useState([]);
   const [loadingCandidates, setLoadingCandidates] = useState(false);
   const [error, setError] = useState(null);
-
-  const [selectedCandidate, setSelectedCandidate] = useState(null);
-  const [message, setMessage] = useState("");
-
   const [searchType, setSearchType] = useState("");
   const [searchValue, setSearchValue] = useState("");
   const [searchResult, setSearchResult] = useState(null);
-
   const [roleInputFor, setRoleInputFor] = useState(null);
   const [roleValue, setRoleValue] = useState("");
-
   const [updatingCandidateId, setUpdatingCandidateId] = useState(null);
+  const [actionAnimating, setActionAnimating] = useState(null);
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState(""); // success/error color
 
   const API_BASE = "http://localhost:8080/hr";
 
-  // Universal fetch function
   async function fetchJSON(url, options = {}) {
     const res = await fetch(url, options);
     let data;
@@ -30,13 +26,12 @@ function Recruit({ setIsAuthenticated }) {
     } catch {
       throw new Error("Invalid server response");
     }
-    if (!res.ok) {
+    if (!res.ok)
       throw new Error(data.error || data.message || "Something went wrong");
-    }
     return data;
   }
 
-  // Load all candidates initially
+  // Load all candidates
   useEffect(() => {
     loadCandidates();
   }, []);
@@ -54,134 +49,114 @@ function Recruit({ setIsAuthenticated }) {
     }
   }
 
-  async function showCandidate(iid) {
-    setMessage("");
-    setSelectedCandidate(null);
-    try {
-      const c = await fetchJSON(`${API_BASE}/candidates/${iid}`);
-      setSelectedCandidate(c);
-    } catch (err) {
-      setMessage(err.message);
-    }
-  }
-
+  // Update candidate status
   async function updateCandidateStatus(iid, status, role = "") {
-    setUpdatingCandidateId(iid); // Start loading spinner
+    setUpdatingCandidateId(iid);
+    setActionAnimating(iid);
+    setTimeout(() => setActionAnimating(null), 1000);
+
     try {
       const url = `${API_BASE}/update-status?id=${iid}&status=${status}&role=${role}`;
       const updatedUser = await fetchJSON(url, { method: "PUT" });
 
-      setMessage(`✅ Status updated to "${status}" for candidate ${iid}.`);
+      showMessage(`✅ Status updated to "${status}" for candidate ${iid}.`, "success");
 
-      setCandidates(prev =>
-        prev.map(c => (c.iid === iid ? updatedUser : c))
+      setCandidates((prev) =>
+        prev.map((c) => (c.iid === iid ? updatedUser : c))
       );
-
-      if (selectedCandidate?.iid === iid) {
-        setSelectedCandidate(updatedUser);
-      }
 
       setRoleInputFor(null);
       setRoleValue("");
     } catch (err) {
-      setMessage(err.message);
+      showMessage(err.message, "error");
     } finally {
-      setUpdatingCandidateId(null); // Stop spinner
+      setUpdatingCandidateId(null);
     }
   }
 
-  async function sendEmail() {
-    if (!selectedCandidate?.email) {
-      setMessage("No email available.");
-      return;
-    }
-    if (!window.confirm(`Send result email to ${selectedCandidate.email}?`)) return;
+  // Floating message
+  const showMessage = (msg, type = "success") => {
+    setMessage(msg);
+    setMessageType(type);
+    setTimeout(() => {
+      setMessage("");
+      setMessageType("");
+    }, 5000);
+  };
 
-    try {
-      const res = await fetchJSON(`${API_BASE}/send-email`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: selectedCandidate.email }),
-      });
-      setMessage(res.message || `Email sent to ${selectedCandidate.email}`);
-    } catch (err) {
-      setMessage(err.message);
-    }
-  }
-
-  // =========================
-  // SEARCH FUNCTION
-  // =========================
+  // Search functionality
   const searchUser = useCallback(async (value, type) => {
     setSearchResult(null);
-    setSelectedCandidate(null);
-    setMessage("");
-
-    if (!value.trim()) {
-      setSearchResult(null);
-      return;
-    }
+    if (!value.trim()) return;
 
     let url = "";
-    if (type === "email") {
+    if (type === "email")
       url = `${API_BASE}/searchEmail?email=${encodeURIComponent(value)}`;
-    } else if (type === "phone") {
+    else if (type === "phone")
       url = `${API_BASE}/searchPhone?phone=${encodeURIComponent(value)}`;
-    } else if (type === "name") {
+    else if (type === "name")
       url = `${API_BASE}/searchName?fullName=${encodeURIComponent(value)}`;
-    } else if (type === "status") {
+    else if (type === "status")
       url = `${API_BASE}/searchStatus?status=${encodeURIComponent(value)}`;
-    }
 
     try {
       const data = await fetchJSON(url);
-
-      if (Array.isArray(data) && data.length === 0) {
-        setMessage("No user found");
-      } else if (Array.isArray(data) && data.length === 1) {
-        setSearchResult(data[0]);
-      } else {
-        setSearchResult(data);
-      }
+      if (!Array.isArray(data) || data.length === 0)
+        showMessage("⚠️ No user found", "error");
+      else setSearchResult(data);
     } catch (err) {
-      setMessage(err.message);
+      showMessage(err.message, "error");
     }
   }, []);
 
-  const debouncedSearch = useCallback(debounce(searchUser, 200), [searchUser]);
+  const debouncedSearch = useCallback(debounce(searchUser, 300), [searchUser]);
 
   useEffect(() => {
-    if (searchType && searchValue) {
-      debouncedSearch(searchValue, searchType);
-    } else {
-      setSearchResult(null);
-    }
+    if (searchType && searchValue) debouncedSearch(searchValue, searchType);
+    else setSearchResult(null);
     return debouncedSearch.cancel;
   }, [searchValue, searchType, debouncedSearch]);
 
-  // =========================
-  // ACTION BUTTONS
-  // =========================
+  // Status badge
+  const renderStatusBadge = (status) => {
+    if (!status) return <span className="status-badge onhold">ONHOLD</span>;
+    const lower = status.toLowerCase();
+    if (lower === "selected")
+      return <span className="status-badge selected">SELECTED</span>;
+    if (lower === "rejected")
+      return <span className="status-badge rejected">REJECTED</span>;
+    return <span className="status-badge onhold">ONHOLD</span>;
+  };
+
+  // Action buttons
   const renderActionButtons = (candidate) => {
     const status = candidate.status || "ONHOLD";
-
-    if (updatingCandidateId === candidate.iid) {
-      return <div className="spinner"></div>; // Spinner while updating
-    }
+    if (updatingCandidateId === candidate.iid)
+      return <div className="saving-spinner"></div>;
 
     if (status === "ONHOLD") {
       if (roleInputFor === candidate.iid) {
         return (
           <div className="role-input">
-            <input
-              type="text"
-              placeholder="Enter role"
+            <select
               value={roleValue}
               onChange={(e) => setRoleValue(e.target.value)}
-              required
-            />
+            >
+              <option value="">Select Role</option>
+              <option value="Software Engineer">Software Engineer</option>
+              <option value="Senior Software Engineer">Senior Software Engineer</option>
+              <option value="Tech Lead">Tech Lead</option>
+              <option value="QA Engineer">QA Engineer</option>
+              <option value="DevOps Engineer">DevOps Engineer</option>
+              <option value="UI/UX Designer">UI/UX Designer</option>
+              <option value="Product Manager">Product Manager</option>
+              <option value="Project Manager">Project Manager</option>
+              <option value="Business Analyst">Business Analyst</option>
+              <option value="Support Engineer">Support Engineer</option>
+              <option value="HR">HR</option>
+              <option value="Finance">Finance</option>
+            </select>
             <button
-              className="confirm"
               onClick={() =>
                 updateCandidateStatus(candidate.iid, "selected", roleValue)
               }
@@ -193,7 +168,6 @@ function Recruit({ setIsAuthenticated }) {
           </div>
         );
       }
-
       return (
         <>
           <button
@@ -211,125 +185,90 @@ function Recruit({ setIsAuthenticated }) {
         </>
       );
     } else if (status === "selected") {
-      return <button className="status-btn active" disabled>✅ Selected</button>;
+      return <button className="status-btn active">✅ Selected</button>;
     } else if (status === "rejected") {
-      return <button className="status-btn active reject" disabled>❌ Rejected</button>;
+      return <button className="status-btn active reject">❌ Rejected</button>;
     }
   };
 
+  // Candidate card
   const renderCandidateCard = (c) => (
-    <li key={c.iid} className="candidate-item">
-      <div
-        onClick={() => showCandidate(c.iid)}
-        style={{ cursor: "pointer" }}
-      >
-        <h3>{c.name}</h3>
-        <p><strong>Name:</strong> {c.fullName || "-"}</p>
-        <p><strong>Email:</strong> {c.email || "-"}</p>
-        <p><strong>Phone:</strong> {c.phone || "-"}</p>
-        <p><strong>Interview Id:</strong> {c.iid || "-"}</p>
-        <p><strong>Status:</strong> {c.status || "pending"}</p>
-      </div>
+    <div
+      key={c.iid}
+      className={`candidate-card ${actionAnimating === c.iid ? "animate" : ""}`}
+    >
+      <h3>{`${c.firstName || ""} ${c.lastName || ""}`.trim() || "No Name"}</h3>
+      <p>ID: {c.iid || "N/A"}</p>
+      <p>Email: {c.email || "No Email"}</p>
+      <p>Phone: {c.phone || "No Phone"}</p>
+      <div className="status-line">{renderStatusBadge(c.status)}</div>
       <div className="status-buttons">{renderActionButtons(c)}</div>
-    </li>
+    </div>
   );
 
+  const candidatesToShow = searchResult || candidates;
+
   return (
-    <div className="dashboard">
-      {/* ========================= */}
-      {/* SEARCH SECTION */}
-      {/* ========================= */}
-      <section>
-        <h2>Search User</h2>
-        <select
-          value={searchType}
-          onChange={(e) => {
-            setSearchType(e.target.value);
-            setSearchValue(""); // Reset input when type changes
-            setSearchResult(null);
-            setMessage("");
-          }}
-        >
-          <option value="" disabled hidden>Select an option</option>
-          <option value="name">Name</option>
-          <option value="email">Email</option>
-          <option value="phone">Phone</option>
-          <option value="status">Status</option>
-        </select>
+    <>
+      {message && (
+        <div className={`floating-message ${messageType}`}>{message}</div>
+      )}
 
-        {searchType === "status" ? (
+      {/* Search bar */}
+      <div className="navbar">
+        <div className={`search-bar ${searchType ? "active" : ""}`}>
           <select
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
+            className={searchType ? "shrunk" : ""}
+            value={searchType}
+            onChange={(e) => {
+              setSearchType(e.target.value);
+              setSearchValue("");
+              setSearchResult(null);
+            }}
           >
-            <option value="" disabled hidden>Select status</option>
-            <option value="ONHOLD">ONHOLD</option>
-            <option value="selected">SELECTED</option>
-            <option value="rejected">REJECTED</option>
+            <option value="" disabled hidden>
+              search
+            </option>
+            <option value="name">Name</option>
+            <option value="email">Email</option>
+            <option value="phone">Phone</option>
+            <option value="status">Status</option>
           </select>
-        ) : (
-          <input
-            type="text"
-            value={searchValue}
-            onChange={(e) => setSearchValue(e.target.value)}
-            placeholder="Type to search..."
-          />
-        )}
 
-        {searchResult && (
-          Array.isArray(searchResult) ? (
-            <ul className="candidate-list">
-              {searchResult.map(renderCandidateCard)}
-            </ul>
-          ) : (
-            <ul className="candidate-list">
-              {renderCandidateCard(searchResult)}
-            </ul>
-          )
-        )}
-      </section>
-      {message && <div id="message">{message}</div>}
-      {/* ========================= */}
-      {/* CANDIDATE LIST (if no search) */}
-      {/* ========================= */}
-      {!searchResult && (
-        <section>
-          <h2>Candidates</h2>
-          {loadingCandidates && <p className="muted">Loading...</p>}
-          {error && <p className="error">Error: {error}</p>}
+          {searchType &&
+            (searchType === "status" ? (
+              <select
+                className="input-field"
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+              >
+                <option value="" disabled hidden>
+                  Select status
+                </option>
+                <option value="ONHOLD">ONHOLD</option>
+                <option value="selected">SELECTED</option>
+                <option value="rejected">REJECTED</option>
+              </select>
+            ) : (
+              <input
+                type="text"
+                placeholder="Type to search..."
+                value={searchValue}
+                onChange={(e) => setSearchValue(e.target.value)}
+              />
+            ))}
+        </div>
+      </div>
 
-          <ul className="candidate-list">
-            {candidates.map(renderCandidateCard)}
-          </ul>
-        </section>
+      {/* Candidate cards */}
+      {loadingCandidates ? (
+        <div className="loading">Loading candidates...</div>
+      ) : error ? (
+        <div className="error">{error}</div>
+      ) : (
+        <div className="candidate-grid">{candidatesToShow.map(renderCandidateCard)}</div>
       )}
-
-      {/* ========================= */}
-      {/* CANDIDATE DETAIL PANEL */}
-      {/* ========================= */}
-      {selectedCandidate && !searchResult && (
-        <section>
-          <div className="candidate-detail">
-            <h2>{selectedCandidate.name}</h2>
-            <p><strong>Name:</strong> {selectedCandidate.fullName || "-"}</p>
-            <p><strong>Email:</strong> {selectedCandidate.email || "-"}</p>
-            <p><strong>Phone:</strong> {selectedCandidate.phone || "-"}</p>
-            <p><strong>Interview Id:</strong> {selectedCandidate.iid || "-"}</p>
-            <p><strong>Status:</strong> {selectedCandidate.status || "pending"}</p>
-            <hr />
-            <div className="status-buttons">
-              {renderActionButtons(selectedCandidate)}
-            </div>
-            <br />
-            <button className="secondary" onClick={sendEmail}>
-              Send Result Email
-            </button>
-          </div>
-        </section>
-      )}
-
-      
-    </div>
+    </>
   );
 }
 

@@ -9,6 +9,7 @@ import EmpDashboard from './pages/EmpDashboard';
 import Recruit from './pages/Recruit';
 import HrProfile from "./pages/HrProfile";
 import ExistingEmployee from "./pages/ExistingEmployee";
+import AttendancePage from "./pages/AttendancePage"; // ✅ Added import
 
 const App = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -26,13 +27,14 @@ const App = () => {
 
   return (
     <Routes>
+      {/* Default redirect */}
       <Route path="/" element={<Navigate to="/login" replace />} />
 
+      {/* Authentication routes */}
       <Route
         path="/login"
         element={<Login setIsAuthenticated={setIsAuthenticated} />}
       />
-
       <Route path="/register" element={<Register />} />
       <Route path="/regsucc" element={<RegSuccess />} />
 
@@ -48,7 +50,9 @@ const App = () => {
         }
       >
         <Route path="profile" element={<HrProfile />} />
-        <Route path="Recruit" element={<Recruit />} />
+        <Route path="recruit" element={<Recruit />} />
+        <Route path="existing" element={<ExistingEmployee />} />
+        <Route path="attendance" element={<AttendancePage />} /> {/* ✅ Added Attendance */}
       </Route>
 
       {/* Employee Dashboard */}
@@ -62,18 +66,6 @@ const App = () => {
           )
         }
       />
-      <Route path="/hr-dashboard" element={
-  isAuthenticated ? (
-    <HRDashboard setIsAuthenticated={setIsAuthenticated} />
-  ) : (
-    <Navigate to="/login" replace />
-  )
-}>
-  <Route path="profile" element={<HrProfile />} />
-  <Route path="Recruit" element={<Recruit />} />
-  <Route path="existing" element={<ExistingEmployee />} /> {/* <-- add this */}
-</Route>
-
     </Routes>
   );
 };

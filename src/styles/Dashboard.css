@@ -40,7 +40,7 @@
   top: 0;
   left: 0;
   height: 100%;
-  width: 260px;
+  width: 17.1%;
   background: rgba(255, 255, 255, 0.05);
   display: flex;
   flex-direction: column;
@@ -106,53 +106,60 @@
 .dashboard {
   margin-left: 260px;
   margin-top: 50px;
-  padding: 25px;
+  padding: 30px;
   min-height: 100vh;
+  width: calc(100% - 260px);
   background: rgba(255, 255, 255, 0.05);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
   overflow-y: auto;
   transition: margin-left 0.3s ease;
-  width: calc(100% - 260px);
 }
 
 .dashboard h2 {
   color: white;
-  padding: 5px;
   text-align: center;
+  margin-bottom: 30px;
 }
 
 /* ==========================
-   Candidate List
+   Candidate List / Grid
 ========================== */
-.candidate-list {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 20px;
-  list-style: none;
-}
-
-.candidate-item {
+.candidate-list,
+.candidate-grid {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 25px;
+  list-style: none;
+  padding: 20px;
+}
+
+.candidate-item,
+.candidate-card {
   background: rgba(255, 255, 255, 0.05);
-  padding: 14px 18px;
-  margin-bottom: 12px;
-  border-radius: 10px;
-  transition: background 0.2s;
+  border-radius: 12px;
+  padding: 20px;
+  width: 300px;
+  color: white;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  cursor: pointer;
 }
 
-.candidate-item:hover {
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+.candidate-item:hover,
+.candidate-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
 }
 
-.candidate-item h3 {
-  font-size: 16px;
-  margin-bottom: 4px;
+.candidate-item h3,
+.candidate-card h3 {
+  font-size: 1.2rem;
+  margin-bottom: 5px;
 }
 
-.candidate-item p {
-  font-size: 14px;
+.candidate-item p,
+.candidate-card p {
+  font-size: 0.95rem;
   color: #cbd5e1;
 }
 
@@ -161,7 +168,9 @@
 ========================== */
 .status-buttons {
   display: flex;
+  justify-content: center;
   gap: 8px;
+  margin-top: 10px;
 }
 
 .status-btn {
@@ -193,19 +202,7 @@
   cursor: default;
 }
 
-/* ==========================
-   Inputs
-========================== */
-input,
-select {
-  padding: 8px 10px;
-  margin: 5px 0;
-  border-radius: 6px;
-  border: 1px solid #555;
-  background: black;
-  width: 100%;
-  color: white;
-}
+
 
 /* ==========================
    Buttons
@@ -233,17 +230,19 @@ button.secondary:hover {
   background: black;
   border-radius: 6px;
   color: red;
-}/* ==========================
-   HR Profile Section (Equal Height, Side-by-Side)
-========================== */
+  text-align: center;
+}
 
+/* ==========================
+   HR Profile Section
+========================== */
 .profile-content {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 20px;
   width: calc(100% - 40px);
-  max-width: 900px;
+  max-width: 1000px;
   background: rgba(255, 255, 255, 0.05);
   padding: 25px;
   border-radius: 15px;
@@ -252,16 +251,14 @@ button.secondary:hover {
   color: white;
 }
 
-/* Columns container */
 .profile-columns {
   display: flex;
   justify-content: space-between;
-  align-items: stretch; /* ensures equal height */
+  align-items: stretch;
   gap: 20px;
   width: 100%;
 }
 
-/* Common box style */
 .profile-editable,
 .profile-noneditable {
   flex: 1;
@@ -271,19 +268,7 @@ button.secondary:hover {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
   display: flex;
   flex-direction: column;
-  justify-content: space-between; /* stretch evenly */
-  height: 100%;
-}
-
-/* 💪 Force equal height visually */
-.profile-columns {
-  align-items: stretch;
-}
-
-.profile-columns > div {
-  display: flex;
-  flex-direction: column;
-  height: auto;
+  justify-content: space-between;
 }
 
 .profile-editable label {
@@ -304,7 +289,6 @@ button.secondary:hover {
   color: white;
 }
 
-/* Non-editable info */
 .profile-noneditable p {
   margin: 0;
   padding: 8px 10px;
@@ -314,7 +298,6 @@ button.secondary:hover {
   color: #fff;
 }
 
-/* Update button */
 .update-btn {
   background-color: black;
   color: white;
@@ -334,42 +317,12 @@ button.secondary:hover {
   box-shadow: 0 6px 10px rgba(0, 0, 0, 0.25);
 }
 
-/* Responsive layout */
-@media (max-width: 900px) {
-  .profile-columns {
-    flex-direction: column;
-  }
-}
-
-
-
 /* ==========================
-   Sidebar Responsiveness
-========================== */
-@media (max-width: 1024px) {
-  .sidebar {
-    width: 220px;
-  }
-}
-
-@media (max-width: 768px) {
-  .sidebar {
-    width: 200px;
-  }
-}
-
-@media (max-width: 480px) {
-  .sidebar {
-    width: 160px;
-  }
-}
-
-/* ==========================
-   Employee Grid (Unchanged)
+   Employee Section
 ========================== */
 .employee-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 20px;
   padding: 20px;
 }
@@ -388,7 +341,6 @@ button.secondary:hover {
   transform: scale(1.03);
 }
 
-/* Employee Details */
 .employee-details-container {
   padding: 20px;
   background-color: rgba(255, 255, 255, 0.05);
@@ -409,7 +361,9 @@ button.secondary:hover {
   color: white;
 }
 
-/* Back Button (matches logout) */
+/* ==========================
+   Back Button
+========================== */
 .back-btn {
   background-color: black;
   color: white;
@@ -421,7 +375,6 @@ button.secondary:hover {
   transition: all 0.2s ease-in-out;
   position: absolute;
   top: 20px;
-  
   z-index: 1000;
 }
 
@@ -430,4 +383,184 @@ button.secondary:hover {
   color: black;
   transform: translateY(-2px);
   box-shadow: 0 6px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* ==========================
+   Responsive Design
+========================== */
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 220px;
+  }
+  .dashboard {
+    margin-left: 220px;
+    width: calc(100% - 220px);
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 200px;
+  }
+  .dashboard {
+    margin-left: 200px;
+    width: calc(100% - 200px);
+  }
+}
+
+@media (max-width: 900px) {
+  .profile-columns {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar {
+    width: 160px;
+  }
+  .dashboard {
+    margin-left: 160px;
+    width: calc(100% - 160px);
+  }
+}
+/* Remove that big background box and make layout natural */
+.dashboard {
+  margin-left: 260px;
+  padding: 40px 20px;
+  min-height: 100vh;
+  background: transparent; /* no background wrapper */
+  color: white;
+}
+
+/* Search bar fixed near top under logout */
+.navbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  background: transparent;
+  position: relative;
+}
+
+/* Input and select styling */
+.navbar select,
+.navbar input {
+  background: black;
+  color: white;
+  border: 1px solid #666;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 15px;
+  outline: none;
+}
+
+.navbar input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Message below search */
+#message {
+  color: red;
+  margin: 10px 0;
+  font-size: 15px;
+}
+
+/* Candidate cards grid */
+.candidate-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+/* Each candidate card */
+.candidate-card {
+  background: rgba(255, 255, 255, 0.07);
+  padding: 15px 20px;
+  border-radius: 12px;
+  width: 270px;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.candidate-card:hover {
+  transform: scale(1.03);
+}
+
+/* Status buttons */
+.status-buttons {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.status-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.status-btn.select {
+  background: #28a745;
+  color: white;
+}
+
+.status-btn.reject {
+  background: #dc3545;
+  color: white;
+}
+
+.status-btn.active {
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+
+/* Spinner animation */
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Smooth role input box */
+.role-input {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.role-input input {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid #666;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+}
+
+.role-input button {
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: none;
+}
+
+.role-input button:first-of-type {
+  background: #007bff;
+  color: white;
+}
+
+.role-input button:last-of-type {
+  background: #555;
+  color: white;
 }

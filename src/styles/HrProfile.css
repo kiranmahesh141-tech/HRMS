@@ -1,0 +1,114 @@
+/* ==========================
+   HR PROFILE PAGE STYLING
+========================== */
+
+.profile-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 25px;
+  width: calc(100% - 40px);
+  max-width: 1000px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  margin: 40px auto;
+  color: white;
+}
+
+/* Columns container */
+.profile-columns {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 20px;
+  width: 100%;
+}
+
+/* ==========================
+   Non-Editable Section
+========================== */
+.profile-noneditable {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-noneditable p {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  padding: 10px 15px;
+  font-size: 15px;
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+
+/* ==========================
+   Editable Section
+========================== */
+.profile-editable {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.profile-editable label {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  color: #ddd;
+  gap: 6px;
+}
+
+.profile-editable input,
+.profile-editable select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #555;
+  background: #000;
+  color: white;
+}
+
+/* ==========================
+   Update Button
+========================== */
+.update-btn {
+  background-color: black;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  padding: 10px 25px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 500;
+  transition: all 0.25s ease;
+}
+
+.update-btn:hover {
+  background-color: white;
+  color: black;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.25);
+}
+
+/* ==========================
+   Responsive Layout
+========================== */
+@media (max-width: 900px) {
+  .profile-columns {
+    flex-direction: column;
+  }
+}

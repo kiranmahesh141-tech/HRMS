@@ -1,0 +1,246 @@
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Poppins", sans-serif;
+  color: white;
+  background-color: #121212;
+}
+
+/* ===========================
+   Navbar & Search
+=========================== */
+.navbar {
+  position: fixed;
+  top: 20px;
+  left: 300px;
+  display: flex;
+  gap: 10px;
+  z-index: 1000;
+}
+
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.3s ease;
+}
+
+.search-bar select {
+  width: 250px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #666;
+  background: black;
+  color: white;
+  transition: width 0.3s ease;
+}
+
+.search-bar select.shrunk {
+  width: 120px;
+}
+
+.search-bar input,
+.search-bar select.input-field {
+  width: 0;
+  opacity: 0;
+  visibility: hidden;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #666;
+  background: black;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.search-bar.active input,
+.search-bar.active select.input-field {
+  width: 250px;
+  opacity: 1;
+  visibility: visible;
+}
+
+.search-bar input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* ===========================
+   Floating message
+=========================== */
+.floating-message {
+  position: fixed;
+  top: 80px;
+  right: 50px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 15px;
+  z-index: 1001;
+  animation: fadeOut 5s forwards;
+}
+
+.floating-message.success {
+  background: rgba(40, 167, 69, 0.95);
+}
+
+.floating-message.error {
+  background: rgba(220, 53, 69, 0.95);
+}
+
+@keyframes fadeOut {
+  0%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ===========================
+   Candidate Grid & Cards
+=========================== */
+.candidate-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 15px;
+  width: 900px;
+  margin-left: 110px; /* shift cards left */
+  margin-top: 120px;
+  background: transparent;
+  max-height: 70vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #666 transparent;
+}
+
+.candidate-grid::-webkit-scrollbar {
+  width: 8px;
+}
+.candidate-grid::-webkit-scrollbar-thumb {
+  background: #666;
+  border-radius: 8px;
+}
+
+.candidate-card {
+  background: rgba(255, 255, 255, 0.07);
+  padding: 15px 20px;
+  border-radius: 12px;
+  height: 210px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.candidate-card:hover {
+  transform: scale(1.03);
+}
+
+.candidate-card.animate {
+  box-shadow: 0 0 10px rgba(0, 255, 100, 0.6);
+  transition: box-shadow 0.3s ease;
+}
+
+/* Status & Buttons */
+.status-line {
+  margin-top: 8px;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-badge.selected {
+  color: #28a745;
+  background: rgba(40, 167, 69, 0.15);
+  border: 2px solid #28a745;
+}
+
+.status-badge.rejected {
+  color: #dc3545;
+  background: rgba(220, 53, 69, 0.15);
+  border: 2px solid #dc3545;
+}
+
+.status-badge.onhold {
+  color: #ffc107;
+  background: rgba(255, 193, 7, 0.15);
+  border: 2px solid #ffc107;
+}
+
+.status-buttons {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.status-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  transition: transform 0.2s ease;
+}
+
+.status-btn.select { background-color: grey; color: white; }
+.status-btn.select:hover { background: #28a745; }
+
+.status-btn.reject { background-color: grey; color: white; }
+.status-btn.reject:hover { background: #dc3545; }
+
+.status-btn.active {
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+
+/* Role input */
+.role-input {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.role-input select,
+.role-input input {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid #666;
+  background: black;
+  color: white;
+}
+
+.role-input button {
+  padding: 5px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.2s ease;
+}
+
+.role-input button:first-of-type { background: #007bff; color: white; }
+.role-input button:last-of-type { background: #555; color: white; }
+
+.role-input button:hover { transform: scale(1.05); }
+
+/* Loading & Error */
+.loading,
+.error { text-align: center; font-size: 16px; padding: 10px; color: #ddd; }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .candidate-grid { grid-template-columns: repeat(2, 1fr); margin-left: 0; width: auto; }
+  .navbar { left: 150px; }
+}
+
+@media (max-width: 768px) {
+  .candidate-grid { grid-template-columns: 1fr; margin-left: 0; width: auto; }
+  .navbar { left: 20px; top: 10px; flex-direction: column; width: calc(100% - 40px); }
+  .search-bar { width: 100%; }
+  .search-bar select,
+  .search-bar input,
+  .search-bar select.input-field { width: 100%; }
+}

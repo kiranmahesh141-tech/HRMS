@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import "../styles/Dashboard.css";
+import "../styles/HrProfile.css";
 
 const HrProfile = () => {
   const [hr, setHr] = useState(null);

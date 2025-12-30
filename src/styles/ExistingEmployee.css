@@ -30,12 +30,86 @@
   transform: translateY(-2px);
 }
 
-/* Employee Grid (for list view) */
+.search-bar-wrapper {
+  position: fixed;
+  height: 100px;
+  left: 260px;
+  width: 85%;
+  top: 0px;
+  background: linear-gradient(249.03deg, #4E0294 14.57%, #402659 38.01%, #472A62 50.71%, #641B3A 67.79%, #88181F 94.88%);
+  animation: gradientShift 15s ease infinite;
+  overflow: auto;
+  background-size: 400% 400%;
+  padding: 15px 20px;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+  z-index: 99;
+}
+
+.search-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  transition: all 0.4s ease;
+}
+
+/* Select default width, shrinks when a type is chosen */
+.search-bar select {
+  width: 250px;
+  padding: 10px;
+  display: flex;
+  position: relative;
+  left: 280px;
+  top: 12px;
+  border-radius: 8px;
+  border: 1px solid #444;
+  background: black;
+  color: white;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.4s ease;
+}
+
+.search-bar select {
+  width: 140px;
+}
+
+/* Input hidden initially */
+.search-bar input {
+  width: 0;
+  opacity: 0;
+  visibility: hidden;
+  position: relative;
+  left: 280px;
+  top: 12px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #444;
+  background: black;
+  color: white;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.4s ease;
+}
+
+/* When dropdown selected, input expands */
+.search-bar.active input {
+  width: 250px;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Focus glow */
+.search-bar input:focus {
+  border-color: #a970ff;
+  box-shadow: 0 0 6px #a970ff;
+}
+/* Employee Grid */
 .employee-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 25px;
   padding: 20px;
+  margin-top: 160px;
 }
 
 .employee-card {
@@ -53,20 +127,19 @@
   background: rgba(255, 255, 255, 0.12);
 }
 
-/* ✅ Two clean boxes side by side */
+/* Two boxes side by side */
 .employee-boxes {
   display: flex;
   justify-content: center;
-  align-items: stretch; /* ensures both boxes stretch to same height */
+  align-items: stretch;
   gap: 50px;
   margin-top: 100px;
   flex-wrap: wrap;
 }
 
-/* ✅ Equal size boxes */
 .employee-box {
   width: 380px;
-  min-height: 360px; /* equal base height */
+  min-height: 360px;
   background: rgba(255, 255, 255, 0.08);
   border-radius: 15px;
   padding: 25px;
@@ -74,6 +147,8 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+  position: relative;
+  bottom: 70px;
   gap: 12px;
 }
 
@@ -82,18 +157,38 @@
   margin-bottom: 8px;
 }
 
-.employee-box input {
+/* Input & Select Styles */
+.employee-box input,
+.employee-box select {
   background: black;
   color: white;
   border: 1px solid #444;
   border-radius: 8px;
   padding: 10px;
   font-size: 14px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.employee-box input:focus {
-  outline: none;
+.employee-box input:focus,
+.employee-box select:focus {
   border-color: #a970ff;
+  outline: none;
+}
+
+/* Non-editable info fields */
+.employee-box p {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  padding: 10px 15px;
+  margin: 8px 0;
+  color: white;
+  backdrop-filter: blur(5px);
+  width: 90%;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 16px;
 }
 
 /* Update button */
@@ -120,30 +215,135 @@
   color: black;
   transform: translateY(-2px);
 }
-/* White glass effect for non-editable inputs */
-.emp-inputs-disabled {
- /* background: rgba(232, 237, 234, 0.97) !important; */
-  background: rgba(255, 255, 255, 0.2) !important;
+
+/* Add Employee Button */
+.add-employee-btn {
+  position: fixed;
+  top: 30px;
+  left: 280px;
+  background: black;
+  color: white;
   border: none;
-  border-radius: 10px;
-  padding: 10px 15px;
-  width: 100%;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 500;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  margin-bottom: 15px;
-  text-align: left;
-  letter-spacing: 0.5px;
-  outline: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  z-index: 1001;
+  font-size: 16px;
 }
 
-/* Optional subtle hover effect — slightly brighter */
-/* .emp-inputs-disabled:hover {
-  background: rgba(255, 255, 255, 0.35);
-} */
+.add-employee-btn:hover {
+  background: white;
+  color: black;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* Overlay */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+}
+
+/* Modal */
+.add-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  color: black;
+  padding: 30px;
+  border-radius: 12px;
+  z-index: 1001;
+  width: 400px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  text-align: center;
+}
+
+.add-modal input,
+.add-modal select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  width: 100%;
+}
+
+/* Modal buttons */
+.modal-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.cancel-btn {
+  background: gray;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancel-btn:hover {
+  background: #333;
+}
+
+/* Salary Increment & Bonus */
+.increment-container,
+.bonus-container {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.increment-container div,
+.bonus-container div {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.increment-container input,
+.bonus-container input {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #444;
+  background: black;
+  color: white;
+  font-size: 14px;
+  width: 120px;
+}
+
+.increment-container button,
+.bonus-container button {
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.increment-container button:hover,
+.bonus-container button:hover {
+  background: rgba(255, 255, 255, 0.3);
+  color: black;
+  transform: translateY(-2px);
+}
 
 /* Responsive */
 @media (max-width: 1024px) {
@@ -165,5 +365,15 @@
   }
   .back-btn {
     left: 220px;
+  }
+  .search-bar {
+    flex-direction: column;
+    top: 120px;
+    left: 20px;
+    width: calc(100% - 40px);
+  }
+  .search-bar select,
+  .search-bar input {
+    width: 100%;
   }
 }

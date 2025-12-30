@@ -10,7 +10,6 @@ function Login({ setIsAuthenticated }) {
   const [toast, setToast] = useState(null);
   const navigate = useNavigate();
 
-  // Toast helper
   const showToast = (message, type) => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
@@ -24,7 +23,7 @@ function Login({ setIsAuthenticated }) {
       const res = await axios.post(
         "http://localhost:8080/user/login",
         { identifier, password },
-        { withCredentials: true } // ✅ important
+        { withCredentials: true }
       );
 
       const { status, role, id } = res.data;
@@ -34,14 +33,12 @@ function Login({ setIsAuthenticated }) {
         return;
       }
 
-      // Save session info
       localStorage.setItem("role", role);
       localStorage.setItem("userId", id);
       localStorage.setItem("isAuthenticated", "true");
 
       if (setIsAuthenticated) setIsAuthenticated(true);
 
-      // Redirect based on role
       const normalizedRole = role.toLowerCase();
       if (normalizedRole === "hr") navigate("/hr-dashboard");
       else if (normalizedRole === "emp") navigate("/emp-dashboard");
@@ -72,6 +69,7 @@ function Login({ setIsAuthenticated }) {
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               required
+              className="login-input"
             />
             <input
               type="password"
@@ -79,8 +77,9 @@ function Login({ setIsAuthenticated }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
+              className="login-input"
             />
-            <button type="submit" disabled={loading}>
+            <button type="submit" className="login-btn" disabled={loading}>
               {loading ? "Logging in..." : "Login"}
             </button>
           </form>
